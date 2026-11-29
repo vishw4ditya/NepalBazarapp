@@ -9,7 +9,7 @@ export default function AppShell({ children, hideBottomNav = false }) {
 
   return (
     /* Outer desktop showcase backdrop: only visible on lg+ screens */
-    <div className="min-h-screen w-full lg:h-screen lg:overflow-hidden lg:bg-gradient-to-br lg:from-[#F2EFE8] lg:via-[#E9E4DA] lg:to-[#E2DDD2] lg:flex lg:items-center lg:justify-center lg:p-4">
+    <div className="h-[100dvh] w-full overflow-hidden lg:bg-gradient-to-br lg:from-[#F2EFE8] lg:via-[#E9E4DA] lg:to-[#E2DDD2] lg:flex lg:items-center lg:justify-center lg:p-4">
       {/*
         Device Frame:
         - Mobile & Tablet (< lg): full viewport, zero phone frame
@@ -17,7 +17,7 @@ export default function AppShell({ children, hideBottomNav = false }) {
       */}
       <div
         id="app-viewport"
-        className="w-full min-h-screen lg:min-h-0 lg:w-[390px] lg:h-[844px] lg:max-h-[calc(100vh-32px)] lg:rounded-[48px] lg:bg-[#18181B] lg:p-[10px] lg:shadow-[0_32px_72px_-16px_rgba(24,24,27,0.32),0_0_0_1px_rgba(24,24,27,0.08)] flex flex-col relative"
+        className="w-full h-full lg:w-[390px] lg:h-[844px] lg:max-h-[calc(100vh-32px)] lg:rounded-[48px] lg:bg-[#18181B] lg:p-[10px] lg:shadow-[0_32px_72px_-16px_rgba(24,24,27,0.32),0_0_0_1px_rgba(24,24,27,0.08)] flex flex-col relative overflow-hidden"
       >
         {/* Subtle Phone Dynamic Island / Speaker (Desktop frame only) */}
         <div className="hidden lg:flex items-center justify-center absolute top-[18px] left-1/2 -translate-x-1/2 z-40 pointer-events-none">
@@ -27,7 +27,7 @@ export default function AppShell({ children, hideBottomNav = false }) {
         </div>
 
         {/* Inner App Screen */}
-        <div className="flex-1 w-full min-h-screen lg:min-h-0 lg:h-full bg-[#FAF9F6] lg:rounded-[38px] overflow-hidden flex flex-col relative">
+        <div className="flex-1 w-full h-full bg-[#FAF9F6] lg:rounded-[38px] overflow-hidden flex flex-col relative">
           {/* Desktop status bar spacer for Dynamic Island */}
           <div className="hidden lg:flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold text-[#18181B] bg-[#FAF9F6] shrink-0 select-none">
             <span>9:41</span>

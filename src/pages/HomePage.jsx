@@ -47,8 +47,8 @@ export default function HomePage() {
 
   return (
     <div className="pb-6 animate-fade-in flex-1 flex flex-col">
-      {/* Header */}
-      <header className="px-4 pt-4 pb-3 flex items-center justify-between">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#ECEAE4]/60 px-4 pt-4 pb-3 mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
