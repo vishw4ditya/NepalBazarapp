@@ -125,7 +125,7 @@ export function AddressFormPage() {
     city: '',
     state: '',
     postal_code: '',
-    address_type: 'Home',
+    address_type: 'shipping',
     is_default: false,
   });
   const [saving, setSaving] = useState(false);
@@ -140,7 +140,7 @@ export function AddressFormPage() {
         city: existing.city || '',
         state: existing.state || '',
         postal_code: existing.postal_code || '',
-        address_type: existing.address_type || 'Home',
+        address_type: (existing.address_type || 'shipping').toLowerCase(),
         is_default: Boolean(existing.is_default),
       });
     }
@@ -225,12 +225,12 @@ export function AddressFormPage() {
         <div>
           <label className="block text-xs font-semibold text-[#52525B] mb-1.5">Address Type</label>
           <div className="flex gap-2">
-            {['Home', 'Work', 'Other'].map((t) => (
+            {['shipping', 'billing', 'both'].map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => update('address_type', t)}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold border ${
+                className={`flex-1 py-2 rounded-xl text-xs font-bold border capitalize ${
                   form.address_type === t
                     ? 'bg-[#18181B] text-white border-[#18181B]'
                     : 'bg-white text-[#52525B] border-[#ECEAE4]'

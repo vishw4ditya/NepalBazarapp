@@ -35,6 +35,8 @@ export function computeCouponDiscount(coupon, subtotal) {
  */
 export async function placeCustomerOrder({
   customerId,
+  customerEmail,
+  customerPhone,
   address,
   shippingMethod,
   paymentMethod,
@@ -85,6 +87,7 @@ export async function placeCustomerOrder({
       sku: sku || dbProd.sku || 'SKU',
       quantity: item.quantity,
       unit_price: unitPrice,
+      line_total: Number((unitPrice * item.quantity).toFixed(2)),
     });
   }
 
@@ -111,6 +114,8 @@ export async function placeCustomerOrder({
     .insert({
       order_number: orderNumber,
       customer_id: customerId,
+      customer_email: customerEmail,
+      customer_phone: customerPhone || address.phone || null,
       order_status: 'pending',
       fulfillment_status: 'unfulfilled',
       payment_status: paymentStatus,
@@ -121,6 +126,7 @@ export async function placeCustomerOrder({
       total_amount: totalAmount,
       coupon_id: coupon?.id || null,
       shipping_address: address,
+      billing_address: address,
       payment_method: paymentMethod,
     })
     .select()

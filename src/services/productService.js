@@ -17,6 +17,7 @@ const PUBLIC_PRODUCT_SELECT = `
   categories ( id, name, slug ),
   product_images ( id, image_url, alt_text, is_primary, sort_order ),
   product_variants ( id, sku, price, compare_at_price, stock_quantity, attributes ),
+  inventory ( id, variant_id, quantity_available, low_stock_threshold ),
   product_reviews ( id, rating, status )
 `;
 
@@ -31,11 +32,27 @@ function normalizeProduct(row) {
     .filter(Boolean);
 
   const variants = row.product_variants || [];
+  const inventoryRows = row.inventory || [];
   const totalVariantStock = variants.reduce(
     (sum, v) => sum + (Number(v.stock_quantity) || 0),
     0
   );
-  const inStock = variants.length > 0 ? totalVariantStock > 0 : true;
+  const totalInventoryStock = inventoryRows.reduce(
+    (sum, inv) => sum + (Number(inv.quantity_available) || 0),
+    0
+  );
+  const stockQuantity =
+    variants.length > 0
+      ? totalVariantStock
+      : inventoryRows.length > 0
+      ? totalInventoryStock
+      : 99;
+  const inStock =
+    variants.length > 0
+      ? totalVariantStock > 0
+      : inventoryRows.length > 0
+      ? totalInventoryStock > 0
+      : true;
 
   const approvedReviews = (row.product_reviews || []).filter(
     (r) => !r.status || r.status.toLowerCase() === 'approved'
@@ -68,7 +85,7 @@ function normalizeProduct(row) {
     categorySlug: row.categories?.slug || '',
     isFeatured: Boolean(row.is_featured),
     inStock,
-    stockQuantity: totalVariantStock,
+    stockQuantity,
     images,
     variants,
     rating: avgRating,

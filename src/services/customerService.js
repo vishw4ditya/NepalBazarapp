@@ -193,6 +193,12 @@ export async function fetchCustomerAddresses(customerId) {
   return data || [];
 }
 
+function normalizeAddressType(val) {
+  const v = (val || '').toLowerCase();
+  if (['shipping', 'billing', 'both'].includes(v)) return v;
+  return 'shipping';
+}
+
 export async function createCustomerAddress(customerId, addr) {
   if (addr.is_default) {
     await supabase
@@ -201,22 +207,33 @@ export async function createCustomerAddress(customerId, addr) {
       .eq('customer_id', customerId);
   }
 
+  const basePayload = {
+    customer_id: customerId,
+    full_name: addr.full_name,
+    phone: addr.phone,
+    address_line_1: addr.address_line_1,
+    address_line_2: addr.address_line_2 || null,
+    city: addr.city,
+    state: addr.state,
+    postal_code: addr.postal_code,
+    is_default: Boolean(addr.is_default),
+  };
+
   const { data, error } = await supabase
     .from('customer_addresses')
-    .insert({
-      customer_id: customerId,
-      full_name: addr.full_name,
-      phone: addr.phone,
-      address_line_1: addr.address_line_1,
-      address_line_2: addr.address_line_2 || null,
-      city: addr.city,
-      state: addr.state,
-      postal_code: addr.postal_code,
-      address_type: addr.address_type || 'Home',
-      is_default: Boolean(addr.is_default),
-    })
+    .insert({ ...basePayload, address_type: normalizeAddressType(addr.address_type) })
     .select()
     .single();
+
+  if (error?.code === '23514') {
+    const retry = await supabase
+      .from('customer_addresses')
+      .insert(basePayload)
+      .select()
+      .single();
+    if (retry.error) throw retry.error;
+    return retry.data;
+  }
 
   if (error) throw error;
   return data;
@@ -230,23 +247,36 @@ export async function updateCustomerAddress(addressId, customerId, addr) {
       .eq('customer_id', customerId);
   }
 
+  const basePayload = {
+    full_name: addr.full_name,
+    phone: addr.phone,
+    address_line_1: addr.address_line_1,
+    address_line_2: addr.address_line_2 || null,
+    city: addr.city,
+    state: addr.state,
+    postal_code: addr.postal_code,
+    is_default: Boolean(addr.is_default),
+  };
+
   const { data, error } = await supabase
     .from('customer_addresses')
-    .update({
-      full_name: addr.full_name,
-      phone: addr.phone,
-      address_line_1: addr.address_line_1,
-      address_line_2: addr.address_line_2 || null,
-      city: addr.city,
-      state: addr.state,
-      postal_code: addr.postal_code,
-      address_type: addr.address_type || 'Home',
-      is_default: Boolean(addr.is_default),
-    })
+    .update({ ...basePayload, address_type: normalizeAddressType(addr.address_type) })
     .eq('id', addressId)
     .eq('customer_id', customerId)
     .select()
     .single();
+
+  if (error?.code === '23514') {
+    const retry = await supabase
+      .from('customer_addresses')
+      .update(basePayload)
+      .eq('id', addressId)
+      .eq('customer_id', customerId)
+      .select()
+      .single();
+    if (retry.error) throw retry.error;
+    return retry.data;
+  }
 
   if (error) throw error;
   return data;

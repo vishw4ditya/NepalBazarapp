@@ -254,7 +254,9 @@ export function StoreProvider({ children }) {
       }
       const variantId = options.variantId || product.variants?.[0]?.id || null;
       const selectedVariant = product.variants?.find((v) => v.id === variantId);
-      const maxStock = selectedVariant?.stock_quantity ?? product.stockQuantity ?? 99;
+      const maxStock = selectedVariant
+        ? Number(selectedVariant.stock_quantity || 0)
+        : product.stockQuantity ?? 99;
       const qty = Math.min(options.quantity || 1, maxStock);
 
       if (maxStock <= 0) {
@@ -419,6 +421,8 @@ export function StoreProvider({ children }) {
     if (!customer?.id) throw new Error('Please sign in to place an order.');
     const order = await placeCustomerOrder({
       customerId: customer.id,
+      customerEmail: customer.email || session?.user?.email,
+      customerPhone: customer.phone || address?.phone || null,
       address,
       shippingMethod,
       paymentMethod,
