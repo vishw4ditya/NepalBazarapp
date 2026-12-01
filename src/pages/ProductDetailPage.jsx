@@ -22,7 +22,7 @@ import { EmptyState, LoadingSkeleton } from '../components/ui/Feedback';
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isWishlisted, toggleWishlist, addToCart } = useStore();
+  const { customer, isWishlisted, toggleWishlist, addToCart } = useStore();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +36,7 @@ export default function ProductDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchProductById(id);
+      const res = await fetchProductById(id, customer?.id || null);
       setData(res);
       if (res?.product?.variants?.length > 0) {
         const firstAvailable =
@@ -54,7 +54,7 @@ export default function ProductDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, customer?.id]);
 
   useEffect(() => {
     loadProduct();
@@ -292,21 +292,33 @@ export default function ProductDetailPage() {
                     className="bg-white rounded-2xl border border-[#ECEAE4] p-3.5 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-3 h-3 ${
-                              i < rev.rating
-                                ? 'fill-[#EAB308] text-[#EAB308]'
-                                : 'text-[#E4E4E7]'
-                            }`}
-                          />
-                        ))}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#18181B]">
+                          {rev.reviewer_name || 'Customer'}
+                        </span>
+                        <div className="flex items-center gap-0.5">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`w-3 h-3 ${
+                                i < rev.rating
+                                  ? 'fill-[#EAB308] text-[#EAB308]'
+                                  : 'text-[#E4E4E7]'
+                              }`}
+                            />
+                          ))}
+                        </div>
                       </div>
-                      <span className="text-[10px] text-[#A1A1AA]">
-                        {new Date(rev.created_at).toLocaleDateString()}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {rev.status === 'pending' && (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">
+                            Pending
+                          </span>
+                        )}
+                        <span className="text-[10px] text-[#A1A1AA]">
+                          {new Date(rev.created_at).toLocaleDateString()}
+                        </span>
+                      </div>
                     </div>
                     {rev.review_title && (
                       <p className="text-xs font-semibold text-[#18181B]">{rev.review_title}</p>

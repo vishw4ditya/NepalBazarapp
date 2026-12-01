@@ -10,7 +10,7 @@ import { EmptyState } from '../components/ui/Feedback';
 export default function ReviewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { customer, showToast } = useStore();
+  const { customer, profile, showToast } = useStore();
 
   const [product, setProduct] = useState(null);
   const [rating, setRating] = useState(5);
@@ -47,6 +47,8 @@ export default function ReviewPage() {
       await submitProductReview({
         productId: product.id,
         customerId: customer.id,
+        reviewerName: profile?.name || customer.email || 'Customer',
+        reviewerEmail: customer.email || null,
         rating,
         title: title.trim(),
         text: comment.trim(),

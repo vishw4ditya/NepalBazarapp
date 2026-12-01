@@ -29,12 +29,22 @@ export async function markAllNotificationsRead(recipientId) {
   if (error) throw error;
 }
 
-export async function submitProductReview({ productId, customerId, rating, title, text }) {
+export async function submitProductReview({
+  productId,
+  customerId,
+  reviewerName,
+  reviewerEmail,
+  rating,
+  title,
+  text,
+}) {
   const { data, error } = await supabase
     .from('product_reviews')
     .insert({
       product_id: productId,
       customer_id: customerId,
+      reviewer_name: reviewerName || 'Customer',
+      reviewer_email: reviewerEmail || null,
       rating,
       review_title: title,
       review_text: text,

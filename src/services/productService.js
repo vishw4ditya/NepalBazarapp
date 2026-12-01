@@ -207,7 +207,7 @@ export async function fetchProducts({
   };
 }
 
-export async function fetchProductById(idOrSlug) {
+export async function fetchProductById(idOrSlug, customerId = null) {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
   const query = supabase
     .from('products')
@@ -223,13 +223,22 @@ export async function fetchProductById(idOrSlug) {
 
   const product = normalizeProduct(data);
 
-  // Fetch approved reviews with customer names
-  const { data: reviewsData } = await supabase
+  // Fetch approved reviews (plus current customer's own pending reviews)
+  let reviewQuery = supabase
     .from('product_reviews')
-    .select('id, rating, review_title, review_text, is_verified_purchase, created_at, customer_id')
+    .select(
+      'id, reviewer_name, rating, review_title, review_text, status, is_verified_purchase, created_at, customer_id'
+    )
     .eq('product_id', product.id)
-    .eq('status', 'approved')
     .order('created_at', { ascending: false });
+
+  if (customerId) {
+    reviewQuery = reviewQuery.or(`status.eq.approved,customer_id.eq.${customerId}`);
+  } else {
+    reviewQuery = reviewQuery.eq('status', 'approved');
+  }
+
+  const { data: reviewsData } = await reviewQuery;
 
   // Fetch related products in same category
   let related = [];
